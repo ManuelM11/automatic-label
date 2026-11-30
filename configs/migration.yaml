@@ -1,0 +1,10 @@
+# Parameters for the migration between Roboflow workspaces.
+# Relative paths start at the project root. API keys go in .env, not here.
+
+paths:
+  data: data            # downloads land here: data/<project>/<split>/
+
+upload:
+  license: private
+  workers: 8            # can be overridden with `upload --workers N`
+  retries: 3

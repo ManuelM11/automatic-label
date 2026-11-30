@@ -1,0 +1,18 @@
+# Roboflow keys.
+.env
+# Roboflow downloads: images and annotations, heavy and regenerable with `download`.
+data/
+# Compressed backups of data/, to upload to Drive.
+zips/
+
+__pycache__/
+*.pyc
+.venv/
+
+# Machine-specific configuration, used instead of the committed YAML.
+configs/*.local.yaml
+
+# Images to pre-annotate and preview outputs.
+imgs/
+outputs/
+.ipynb_checkpoints/

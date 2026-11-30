@@ -1,0 +1,27 @@
+[project]
+name = "automatic-label"
+version = "0.1.0"
+description = "Automatic labeling with SAM3, plus a Roboflow dataset migration tool"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "opencv-python-headless",
+    "pillow",
+    "pyyaml",
+    "roboflow",
+    "torch",
+    "torchvision",
+    "transformers",
+]
+
+# torch comes from the CUDA 12.8 build (needed by RTX 50-series cards).
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

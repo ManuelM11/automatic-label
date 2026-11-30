@@ -1,0 +1,45 @@
+# Pre-annotation with SAM3. Keys do NOT go here: they go in .env.
+# Your own values (project names, paths) can live in configs/labeling.local.yaml, which is
+# not committed and is used instead of this file when it exists.
+# Relative paths start at the project root.
+
+paths:
+  images: imgs          # folder with the images to pre-annotate (walked recursively)
+  data: data            # the dataset is written to <data>/<project>/, where `upload` reads it
+  previews: outputs     # where `preview` saves original | segmentation
+
+sam3:
+  model_id: facebook/sam3   # Hugging Face id or local folder with the weights
+  device: auto              # auto | cuda | cpu
+  confidence: 0.4           # minimum score. Lower (0.3) if pieces are missing, raise if extra
+  mask_threshold: 0.5       # probability above which a pixel belongs to the mask
+  # class -> short English phrases that describe ONE piece; the results of all are joined
+  prompts:
+    trutro_ala:
+      - raw chicken piece
+
+tiling:
+  grid: [2, 2]              # zoomed tiles (columns, rows) besides the full image. [1, 1] = off
+  overlap: 0.25             # between tiles, fraction of the side. LARGER than the biggest piece
+  edge_margin: 0.004        # advanced: fraction of the longest side that counts as tile edge
+
+merging:
+  duplicate_iou: 0.5        # two masks with IoU above this are the same piece
+  # Advanced: when a mask counts as "double" (it fused several pieces) and is dropped.
+  double_max_size_ratio: 0.8      # inner masks must be smaller than this fraction of it
+  double_min_containment: 0.8     # ...and inside it by at least this fraction of their area
+  double_max_mutual_overlap: 0.2  # ...and overlap each other less than this
+  double_min_coverage: 0.6        # ...and together cover this fraction of its area
+
+export:
+  format: coco              # coco | yolo_seg (`upload` to Roboflow needs coco)
+  project: trutro-ala-sam3  # folder under data/ (and project name if upload_as is null)
+  upload_as: null           # slug of an existing Roboflow project to upload to; null = `project`
+  batch: preannotated-sam3  # name of the upload batch in Roboflow
+  needs_review: true        # upload as pre-annotations: they wait in the batch until approved
+  project_type: object-detection   # type of the Roboflow project (it also holds polygons)
+  group: pollo              # annotation group of the project
+  split: train              # train | valid | test
+  limit: null               # null = every image; a number to try with a few
+  simplify: 0.004           # higher = polygons with fewer points (easier to fix by hand)
+  copy_images: true         # copy the images into the dataset (needed to upload)
